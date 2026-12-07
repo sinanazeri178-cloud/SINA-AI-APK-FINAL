@@ -1,0 +1,24 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<widget id="com.sinanazeri.sinaai"
+        version="15.0.0"
+        xmlns="http://www.w3.org/ns/widgets"
+        xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <name>SINA AI</name>
+    <description>SINA AI Android Assistant</description>
+    <author>Sina Nazeri</author>
+
+    <content src="index.html" />
+
+    <access origin="https://*" />
+    <allow-navigation href="https://*" />
+    <allow-intent href="https://*" />
+
+    <preference name="orientation" value="portrait" />
+    <preference name="Fullscreen" value="false" />
+    <preference name="DisallowOverscroll" value="true" />
+
+    <preference name="android-minSdkVersion" value="31" />
+
+</widget>
