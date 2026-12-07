@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F5F8FF"><title>SINA AI V15.1 - Fixed</title>
+<style>
+:root{--bg:#000;--panel:#101010;--card:#181818;--text:#fff;--muted:#afafaf;--accent:#fff;--accentText:#000;--user:#fff;--userText:#000;--font:16px;--radius:14px;--pad:10px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:var(--font)}button,input,textarea{font:inherit}button{border:0;border-radius:2px;background:var(--accent);color:var(--accentText);font-weight:700;cursor:pointer;padding:0 10px;min-height:36px;font-size:12px}button:disabled{opacity:.55}
+#app{height:100dvh;min-height:360px;display:flex;flex-direction:row;background:var(--bg);overflow:hidden}.sidebar{width:260px;flex:0 0 260px;background:var(--panel);display:flex;flex-direction:column;padding:12px;gap:10px;border-right:1px solid #ffffff18}.sidebar button{width:100%;height:42px;text-align:left;background:var(--card);color:var(--text);font-size:13px;border-radius:8px}.sidebar .new-chat{background:var(--accent);color:var(--accentText)}.history-label{font-size:11px;color:var(--muted);padding:8px 4px 2px}.history{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px}.history button{height:auto;min-height:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}.history button.active{outline:1px solid var(--accent)}.sidebar-footer{display:grid;gap:6px}.main-content{height:100%;min-width:0;flex:1;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}.menu-toggle{display:none}.sidebar-shade{display:none}
+.top{height:58px;flex:0 0 58px;display:flex;align-items:center;padding:7px 8px;gap:6px}
+.logo{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-size:23px;font-weight:bold}
+.brand{font-size:17px;font-weight:bold;flex:1;min-width:40px}
+.top button{height:38px;white-space:nowrap;padding:0 8px}
+#messagesScroll{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0}
+#messages{display:flex;flex-direction:column;gap:7px;padding:8px}
+.row{display:flex;align-items:flex-start;gap:5px;width:100%}.row.user{justify-content:flex-end}
+.bubble{width:92%;max-width:92%;background:var(--card);border-radius:var(--radius);padding:var(--pad);display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.35}
+.row.user .bubble{width:88%;max-width:88%;background:var(--user);color:var(--userText)}
+.msg{font-size:var(--font);min-height:24px;overflow-wrap:anywhere}
+.stamp{font-size:10px;color:var(--muted);min-height:17px}
+.actions{height:34px;display:flex;gap:5px;align-items:center}.actions button{height:32px;min-height:32px;font-size:11px;padding:0 10px}
+.bottom{height:66px;flex:0 0 auto;display:flex;align-items:center;padding:8px;gap:6px}
+.status{width:52px;flex:0 0 52px;font-size:10px;color:var(--muted);text-align:center;overflow:hidden}
+#messageInput{height:100%;min-width:0;flex:1;resize:none;border:0;outline:none;border-radius:2px;background:var(--card);color:var(--text);padding:10px 12px;font-size:var(--font);line-height:1.3}
+#messageInput::placeholder{color:var(--muted);opacity:.85}
+.bottom button{height:100%;min-height:0;padding:0 8px}
+.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:12px;z-index:5}
+.modal{background:var(--bg);color:var(--text);border:1px solid var(--panel);width:min(97vw,650px);max-height:94dvh;display:flex;flex-direction:column;padding:10px;gap:8px;box-shadow:0 12px 40px #0008}
+.modal.small{width:min(90vw,440px);max-height:88dvh}.modalTitle{font-size:20px;font-weight:bold;padding:4px 2px}.modalBody{overflow:auto;min-height:0;flex:1}.modalFooter{display:flex;gap:7px;justify-content:flex-start;flex-shrink:0}.modalFooter button{min-width:80px;height:44px}
+.section{background:var(--panel);padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px}.sectionHead{font-size:15px;line-height:1.25;min-height:42px}.sectionHead small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.settingRow{display:flex;align-items:center;gap:6px;min-height:42px}.settingRow label{width:58%;font-size:14px}.settingRow input{min-width:0;flex:1;width:42%;height:34px;padding:6px 8px;background:var(--card);color:var(--text);border:1px solid var(--panel);outline:none}.settingRow button{min-width:66px}.settingRow .themeButton{width:145px;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+.themeGrid{display:grid;grid-template-columns:1fr;gap:6px}.themeGrid button{height:45px;text-align:left;padding-left:12px}
+.toolGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.toolCard{background:var(--panel);padding:7px;display:flex;flex-direction:column;gap:3px;min-height:92px}.toolCard button{height:42px}.toolCard span{font-size:10px;color:var(--muted);text-align:center}
+.field{width:100%;background:var(--card);color:var(--text);border:1px solid var(--panel);padding:10px;min-height:42px;outline:none}
+textarea.field{resize:vertical;min-height:110px}.muted{color:var(--muted)}.center{text-align:center}.clock{font-size:42px;font-weight:bold;text-align:center;padding:18px 0}
+.calendar{white-space:pre;font-family:monospace;text-align:center;font-size:15px;line-height:1.8}
+@media(max-width:700px){.sidebar{position:fixed;z-index:8;inset:0 auto 0 0;width:270px;transform:translateX(-105%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.sidebar-shade.visible{display:block;position:fixed;inset:0;background:#0009;z-index:7}.menu-toggle{display:inline-block!important}.top{gap:4px;padding-inline:5px}.top button{font-size:10px;padding:0 5px}.brand{font-size:15px}.bottom{gap:4px;padding:6px}.status{width:43px;flex-basis:43px}.bottom button{font-size:10px;padding:0 5px}.bubble{width:94%;max-width:94%}.row.user .bubble{width:90%;max-width:90%}}
+
+
+
+
+.voice-mode-btn{border-radius:12px!important;background:#E6EEFC!important;color:#2865C7!important;padding:0 12px!important;min-height:38px;box-shadow:0 3px 12px #3978E81a}
+.voice-mode-btn.active{background:#2865C7!important;color:#fff!important;box-shadow:0 0 0 4px #3978E822}
+#voicePanel{position:fixed;inset:0;z-index:20;background:#14213a66;display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(7px)}
+#voicePanel.visible{display:flex}
+.voice-card{width:min(100%,390px);border:1px solid #dce7f8;border-radius:26px;background:linear-gradient(145deg,#fff,#edf4ff);color:#172033;padding:25px 20px;display:flex;align-items:center;flex-direction:column;gap:14px;box-shadow:0 20px 70px #10264b35}
+.voice-title{font-size:21px;font-weight:800}.voice-caption{font-size:12px;color:#667085;text-align:center;min-height:18px}
+.voice-orb{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#8db8ff,#3978e8 65%,#2456b4);color:white;box-shadow:0 12px 35px #3978e855;position:relative}
+.voice-orb svg{width:42px;height:42px}
+.voice-orb.listening:before,.voice-orb.speaking:before{content:"";position:absolute;inset:-10px;border:2px solid #78a8f4;border-radius:50%;animation:voiceRipple 1.5s ease-out infinite}
+.voice-orb.speaking:before{animation-duration:.8s;border-color:#24b88a}
+.voice-wave{height:28px;display:flex;align-items:center;gap:4px}
+.voice-wave i{display:block;width:4px;height:8px;border-radius:5px;background:#3978e8;opacity:.65}
+.voice-wave.active i{animation:voiceWave .65s ease-in-out infinite alternate}
+.voice-wave i:nth-child(2n){animation-delay:.12s}.voice-wave i:nth-child(3n){animation-delay:.24s}
+.voice-controls{display:flex;gap:9px;width:100%;margin-top:4px}
+.voice-controls button{flex:1;height:44px;border-radius:13px;font-size:12px}
+#voiceEndBtn{background:#e8edf5;color:#27364f}
+@keyframes voiceRipple{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes voiceWave{to{height:24px;opacity:1}}
+@media(max-width:700px){.top{gap:4px}.voice-mode-btn{font-size:10px;padding:0 8px!important}.voice-card{padding:22px 16px}}
+
+/* Functional attachment and voice controls */
+.attachment-tray{display:none;gap:6px;flex-wrap:wrap;padding:4px 10px 0;max-height:76px;overflow:auto}
+.attachment-tray.visible{display:flex}
+.attachment-chip{display:flex;align-items:center;gap:6px;max-width:100%;padding:5px 9px;border:1px solid #cbd8eb;border-radius:10px;background:#fff;color:#24324a;font-size:11px}
+.attachment-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.attachment-chip button{min-height:20px;height:20px;padding:0 4px;background:transparent;color:#53657f;font-size:15px}
+.icon-action{width:42px;min-width:42px;display:grid;place-items:center;border-radius:12px!important;background:#E6EEFC!important;color:#2865C7!important;padding:0!important;transition:transform .18s ease,background .18s ease,box-shadow .18s ease!important}
+.icon-action svg{width:21px;height:21px}
+.icon-action:active,.icon-action.pressed{transform:scale(.88)!important;background:#CFE0FF!important;box-shadow:0 0 0 5px #3978E822}
+#micBtn.listening{background:#FFE5E8!important;color:#D92D45!important;animation:micPulse 1s infinite}
+@keyframes micPulse{50%{box-shadow:0 0 0 7px #D92D4520}}
+@media(max-width:700px){.icon-action{width:38px;min-width:38px}.attachment-chip span{max-width:125px}}
+\n/* SINA AI Android polish: soft light surfaces and subtle motion */
+:root{color-scheme:light}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active{transform:scale(.97)}
+.bubble{animation:messageIn .24s ease both;box-shadow:0 2px 12px #243b6410}
+.row.user .bubble{box-shadow:0 3px 14px #3978e81c}
+.toolCard,.section{border-radius:14px}
+.toolCard{box-shadow:0 3px 14px #243b640c;transition:transform .2s ease,box-shadow .2s ease}
+.toolCard:active{transform:translateY(-2px)}
+#messageInput{border:1px solid #dce4f0;border-radius:14px}
+.top{padding-inline:12px}
+.logo{box-shadow:0 5px 16px #3978e833}
+@keyframes messageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){
+  .sidebar{box-shadow:8px 0 30px #17203320}
+  .top{height:62px;flex-basis:62px}
+  .bottom{height:76px;padding:8px}
+  .bottom button{border-radius:10px}
+  .bubble{border-radius:16px}
+  .modal{border-radius:18px}
+  .section{padding:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+/* SINA AI startup animation */
+#sinaSplash{position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#F7FAFF,#E7F0FF);color:#172033;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease;font-family:Arial,Helvetica,sans-serif}
+#sinaSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-mark{width:82px;height:82px;border-radius:25px;background:#3978E8;color:#fff;display:grid;place-items:center;font-size:48px;font-weight:800;position:relative;box-shadow:0 10px 35px #3978E844;animation:splashPop .8s cubic-bezier(.2,.8,.2,1) both}
+.splash-mark:before{content:"";position:absolute;inset:-7px;border:3px solid transparent;border-top-color:#3978E8;border-right-color:#9BBDF8;border-radius:31px;animation:splashSpin 1.15s linear infinite}
+.splash-name{font-size:23px;font-weight:800;letter-spacing:4px;animation:splashFade .8s .2s both}
+.splash-sub{font-size:9px;letter-spacing:3px;color:#71809A;animation:splashFade .8s .35s both}
+.splash-dots{display:flex;gap:7px;margin-top:8px}
+.splash-dots i{width:6px;height:6px;border-radius:50%;background:#3978E8;animation:splashDot .9s infinite ease-in-out}
+.splash-dots i:nth-child(2){animation-delay:.15s}.splash-dots i:nth-child(3){animation-delay:.3s}
+@keyframes splashSpin{to{transform:rotate(360deg)}}
+@keyframes splashPop{0%{opacity:0;transform:scale(.65)}100%{opacity:1;transform:scale(1)}}
+@keyframes splashFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splashDot{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){#sinaSplash *{animation:none!important}}
+
+/* ChatGPT-inspired workspace sidebar */
+.sidebar-tools-label{font-size:10px;letter-spacing:1.5px;color:var(--muted);padding:10px 8px 0;font-weight:800}
+.sidebar-nav{display:flex;flex-direction:column;gap:4px}
+.sidebar .sidebar-link{height:43px;min-height:43px;display:flex;align-items:center;gap:12px;padding:0 12px;background:transparent;color:var(--text);font-size:13px;font-weight:500;border-radius:10px;transition:background .16s,transform .16s}
+.sidebar .sidebar-link:hover,.sidebar .sidebar-link:focus-visible{background:var(--card);outline:none}
+.sidebar .sidebar-link:active{transform:scale(.98)}
+.nav-icon{width:20px;height:20px;display:grid;place-items:center;font-size:19px;color:var(--muted)}
+.sidebar .history-label{border-top:1px solid #8882;margin-top:3px;padding-top:12px}
+.workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.workspace-tile{background:var(--panel);border:1px solid #8882;border-radius:13px;padding:8px;min-width:0}
+.workspace-tile img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:var(--card)}
+.workspace-tile strong{display:block;font-size:12px;overflow-wrap:anywhere;margin:5px 0}
+.workspace-tile small{display:block;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+.workspace-actions{display:flex;gap:6px;margin-top:7px}.workspace-actions button{flex:1;min-width:0;font-size:10px;padding:0 5px}
+.workspace-empty{padding:24px 12px;text-align:center;color:var(--muted);border:1px dashed #8886;border-radius:12px;margin:8px 0}
+.workspace-item{padding:11px;background:var(--panel);border-radius:11px;margin:7px 0;overflow-wrap:anywhere}
+.workspace-item h4{margin:0 0 5px;font-size:14px}.workspace-item p{margin:0;color:var(--muted);font-size:12px;white-space:pre-wrap}
+.plugin-row{display:flex;align-items:center;gap:9px;padding:10px;background:var(--panel);border-radius:11px;margin:7px 0}
+.plugin-symbol{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:var(--card);font-size:19px}
+.plugin-info{flex:1;min-width:0}.plugin-info b{font-size:13px}.plugin-info small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.plugin-row button{min-width:76px}
+@media(max-width:700px){.sidebar-nav{gap:2px}.sidebar .sidebar-link{height:41px;min-height:41px}}
+</style>
+<style>
+#app{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea{-webkit-tap-highlight-color:transparent}
+</style></head><body><script src="cordova.js"></script><div id="app"><aside class="sidebar" id="sidebar"><button id="newChat" class="new-chat">＋ New Chat</button>
+<div class="sidebar-tools-label">WORKSPACE</div>
+<nav class="sidebar-nav" aria-label="Workspace">
+<button class="sidebar-link" data-panel="images"><span class="nav-icon">▧</span> Images</button>
+<button class="sidebar-link" data-panel="library"><span class="nav-icon">▤</span> Library</button>
+<button class="sidebar-link" data-panel="projects"><span class="nav-icon">▣</span> Projects</button>
+<button class="sidebar-link" data-panel="plugins"><span class="nav-icon">⌘</span> Plugins</button>
+</nav>
+<div class="history-label">CHAT HISTORY</div><div class="history" id="chatHistory"></div><div class="sidebar-footer"><button id="toolsBtn">⚒ Tools</button><button id="settingsBtn">⚙ Settings</button><div class="muted" style="font-size:11px;padding:6px 2px">Designed by Sina Nazeri</div></div></aside><div class="sidebar-shade" id="sidebarShade"></div><main class="main-content">
+<header class="top"><button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button><div class="logo">S</div><div class="brand">SINA AI</div><button id="voiceModeBtn" class="voice-mode-btn" type="button" aria-label="Start voice conversation">🎙 VOICE</button></header>
+<div id="messagesScroll"><div id="messages"></div></div>
+<div id="attachmentTray" class="attachment-tray" aria-live="polite"></div>
+<footer class="bottom"><div class="status" id="status">Ready</div><textarea id="messageInput" placeholder="Message SINA AI..."></textarea>
+<button id="attachBtn" class="icon-action" type="button" aria-label="Attach files" title="Attach files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5 14.5 6a4 4 0 0 1 5.7 5.7l-8.1 8.1a6 6 0 0 1-8.5-8.5l8.2-8.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m8.5 15.5 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<button id="micBtn" class="icon-action" type="button" aria-label="Voice input" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<button id="sendBtn" type="button">SEND</button><input id="filePicker" type="file" multiple accept="image/*,.txt,.md,.csv,.json,.xml,.log,.pdf" hidden></footer>
+</main></div><div class="overlay" id="overlay"><div class="modal" id="modal"><div class="modalTitle" id="modalTitle"></div><div class="modalBody" id="modalBody"></div><div class="modalFooter" id="modalFooter"></div></div></div>
+<div id="voicePanel" role="dialog" aria-modal="true" aria-label="SINA AI voice conversation"><div class="voice-card"><div class="voice-title">SINA AI VOICE</div><div class="voice-caption" id="voiceCaption">Ready for a conversation</div><div class="voice-orb" id="voiceOrb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="voice-wave" id="voiceWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="voice-caption" id="voiceLanguageNote">Language: Auto (best effort)</div><div class="voice-controls"><button id="voiceStartBtn" type="button">START LISTENING</button><button id="voiceEndBtn" type="button">END</button></div></div></div>
+<div id="sinaSplash" aria-label="SINA AI is starting"><div class="splash-mark">S</div><div class="splash-name">SINA AI</div><div class="splash-sub">YOUR AI ASSISTANT</div><div class="splash-dots"><i></i><i></i><i></i></div></div>
+<script>
+const THEMES={"Soft Light":{"bg":"#F5F8FF","panel":"#EAF0FA","card":"#FFFFFF","text":"#172033","muted":"#667085","accent":"#3978E8","accent_text":"#FFFFFF","user":"#DCEAFF","user_text":"#172033"},"Black & White":{"bg":"#000000","panel":"#101010","card":"#181818","text":"#FFFFFF","muted":"#AFAFAF","accent":"#FFFFFF","accent_text":"#000000","user":"#FFFFFF","user_text":"#000000"},"White & Black":{"bg":"#FFFFFF","panel":"#F0F0F0","card":"#E2E2E2","text":"#000000","muted":"#555555","accent":"#000000","accent_text":"#FFFFFF","user":"#000000","user_text":"#FFFFFF"},"Black & Yellow":{"bg":"#000000","panel":"#101010","card":"#191919","text":"#FFFFFF","muted":"#BDBDBD","accent":"#FFD400","accent_text":"#000000","user":"#FFD400","user_text":"#000000"},"Yellow & Black":{"bg":"#FFD400","panel":"#E8BF00","card":"#FFE04A","text":"#000000","muted":"#3D3500","accent":"#000000","accent_text":"#FFFFFF","user":"#000000","user_text":"#FFFFFF"},"Black & Red":{"bg":"#000000","panel":"#111111","card":"#1B1B1B","text":"#FFFFFF","muted":"#B5B5B5","accent":"#FF3030","accent_text":"#FFFFFF","user":"#FF3030","user_text":"#FFFFFF"},"Black & Blue":{"bg":"#000000","panel":"#101014","card":"#191923","text":"#FFFFFF","muted":"#B7C0D8","accent":"#2D8CFF","accent_text":"#FFFFFF","user":"#2D8CFF","user_text":"#FFFFFF"},"Black & Green":{"bg":"#000000","panel":"#0D120F","card":"#151D18","text":"#FFFFFF","muted":"#AFC0B4","accent":"#20D66B","accent_text":"#000000","user":"#20D66B","user_text":"#000000"},"Black & Purple":{"bg":"#000000","panel":"#110E15","card":"#1A1520","text":"#FFFFFF","muted":"#C0B6C9","accent":"#A855F7","accent_text":"#FFFFFF","user":"#A855F7","user_text":"#FFFFFF"},"Black & Cyan":{"bg":"#000000","panel":"#091214","card":"#101B1E","text":"#FFFFFF","muted":"#AFC5C9","accent":"#00E5FF","accent_text":"#000000","user":"#00E5FF","user_text":"#000000"},"Black & Orange":{"bg":"#000000","panel":"#15100B","card":"#21170E","text":"#FFFFFF","muted":"#C9B7A5","accent":"#FF8A00","accent_text":"#000000","user":"#FF8A00","user_text":"#000000"},"Navy & White":{"bg":"#07111F","panel":"#0D1C31","card":"#122640","text":"#FFFFFF","muted":"#AFC0D5","accent":"#FFFFFF","accent_text":"#07111F","user":"#FFFFFF","user_text":"#07111F"},"White & Blue":{"bg":"#FFFFFF","panel":"#EAF3FF","card":"#DCEBFF","text":"#07111F","muted":"#4A6078","accent":"#1473E6","accent_text":"#FFFFFF","user":"#1473E6","user_text":"#FFFFFF"},"Gray & White":{"bg":"#777777","panel":"#686868","card":"#8A8A8A","text":"#FFFFFF","muted":"#E5E5E5","accent":"#FFFFFF","accent_text":"#333333","user":"#FFFFFF","user_text":"#333333"},"White & Gray":{"bg":"#FFFFFF","panel":"#E9E9E9","card":"#D5D5D5","text":"#202020","muted":"#666666","accent":"#444444","accent_text":"#FFFFFF","user":"#444444","user_text":"#FFFFFF"},"Black & Silver":{"bg":"#000000","panel":"#111111","card":"#1E1E1E","text":"#FFFFFF","muted":"#BDBDBD","accent":"#C7C7C7","accent_text":"#000000","user":"#C7C7C7","user_text":"#000000"},"Red & Black":{"bg":"#D40000","panel":"#B00000","card":"#E02020","text":"#FFFFFF","muted":"#FFD0D0","accent":"#000000","accent_text":"#FFFFFF","user":"#000000","user_text":"#FFFFFF"},"Blue & Black":{"bg":"#0066DD","panel":"#0058BE","card":"#1978E8","text":"#FFFFFF","muted":"#D4E8FF","accent":"#000000","accent_text":"#FFFFFF","user":"#000000","user_text":"#FFFFFF"},"Green & Black":{"bg":"#079447","panel":"#067B3A","card":"#18AA5B","text":"#FFFFFF","muted":"#D2FFE3","accent":"#000000","accent_text":"#FFFFFF","user":"#000000","user_text":"#FFFFFF"},"Purple & Black":{"bg":"#7126C9","panel":"#5D1FA7","card":"#8139D6","text":"#FFFFFF","muted":"#E9D9FF","accent":"#000000","accent_text":"#FFFFFF","user":"#000000","user_text":"#FFFFFF"},"Orange & Black":{"bg":"#F07800","panel":"#CF6500","card":"#FF8C18","text":"#FFFFFF","muted":"#FFE2C0","accent":"#000000","accent_text":"#FFFFFF","user":"#000000","user_text":"#FFFFFF"}};
+const DEFAULTS={"theme":"Soft Light","font_size":16,"show_times":true,"compact":false,"auto_scroll":true,"send_enter":true,"animations":true,"show_status":true,"show_tokens":false,"api_key":"","api_url":"https://api.openai.com/v1/chat/completions","model":"gpt-4o-mini","temperature":0.7,"max_tokens":800,"system_prompt":"You are SINA AI, a helpful assistant.","timeout":30,"retry":1,"startup":true,"confirm_clear":true,"show_chat_name":true,"auto_title":false,"save_drafts":true,"enter_to_send":false,"request_status":true,"error_details":true,"streaming":false,"max_history":20,"bubble_radius":14,"message_padding":10,"input_height":66,"button_size":12,"ui_scale":1.0,"keep_screen_on":false,"developer_mode":false,"privacy_mode":false};
+const $=id=>document.getElementById(id);
+function openExternal(url,target='_blank'){
+ try{if(window.cordova&&cordova.InAppBrowser)return cordova.InAppBrowser.open(String(url),target,'location=yes,hidden=no,clearcache=no,clearsessioncache=no');}catch(e){}
+ return window.open(String(url),target);
+}
+if(typeof AbortSignal!=='undefined'&&!AbortSignal.timeout){AbortSignal.timeout=function(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;};}
+
+let settings={...DEFAULTS},chats={Default:[]},current='Default',busy=false,requestId=0,memoryText='';
+try{settings={...DEFAULTS,...JSON.parse(localStorage.getItem('sina_settings')||'{}')}}catch(e){}
+try{chats=JSON.parse(localStorage.getItem('sina_chats')||'{"Default":[]}');if(!chats||typeof chats!=='object')chats={Default:[]}}catch(e){chats={Default:[]}}
+try{memoryText=localStorage.getItem('sina_memory')||''}catch(e){}
+function saveSettings(){localStorage.setItem('sina_settings',JSON.stringify(settings))}
+function saveChats(){localStorage.setItem('sina_chats',JSON.stringify(chats))}
+function theme(){return THEMES[settings.theme]||THEMES['Black & White']}
+function applyTheme(){let t=theme(),r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--panel',t.panel);r.setProperty('--card',t.card);r.setProperty('--text',t.text);r.setProperty('--muted',t.muted);r.setProperty('--accent',t.accent);r.setProperty('--accentText',t.accent_text);r.setProperty('--user',t.user);r.setProperty('--userText',t.user_text);r.setProperty('--font',(Number(settings.font_size)||16)+'px');r.setProperty('--radius',(Number(settings.bubble_radius)||14)+'px');r.setProperty('--pad',(Number(settings.message_padding)||10)+'px');$('messageInput').style.height=(Number(settings.input_height)||66)-16+'px';$('status').style.display=settings.request_status?'block':'none';}
+function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false})}
+function render(){applyTheme();renderHistory();$('messages').innerHTML='';(chats[current]||[]).forEach(m=>addBubble(m.role||'assistant',m.content||'',m.time||''));if(settings.auto_scroll)setTimeout(()=>$('messagesScroll').scrollTop=$('messagesScroll').scrollHeight,80)}
+function renderHistory(){let box=$('chatHistory');if(!box)return;box.innerHTML='';Object.keys(chats).slice().reverse().forEach(name=>{let b=document.createElement('button');b.textContent=name;b.title=name;if(name===current)b.classList.add('active');b.onclick=()=>{current=name;render();closeSidebar()};box.append(b)})}
+function closeSidebar(){$('sidebar').classList.remove('open');$('sidebarShade').classList.remove('visible')}
+function addBubble(role,text,time=''){let row=document.createElement('div');row.className='row '+(role==='user'?'user':'assistant');let card=document.createElement('div');card.className='bubble';let msg=document.createElement('div');msg.className='msg';msg.textContent=String(text);card.append(msg);if(settings.show_times&&time){let stamp=document.createElement('div');stamp.className='stamp';stamp.textContent=time;card.append(stamp)}let actions=document.createElement('div');actions.className='actions';let cp=document.createElement('button');cp.textContent='COPY';cp.onclick=()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(String(text)).catch(()=>fallbackCopy(text));else fallbackCopy(text)};let del=document.createElement('button');del.textContent='DELETE';del.onclick=()=>{let arr=chats[current]||[];let i=arr.findIndex(m=>m.role===role&&m.content===text&&m.time===time);if(i>=0)arr.splice(i,1);saveChats();render()};actions.append(cp,del);card.append(actions);row.append(card);$('messages').append(row)}
+function fallbackCopy(t){let x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove()}
+function addMessage(role,text){let stamp=now();chats[current]??=[];chats[current].push({role,content:text,time:stamp});saveChats();addBubble(role,text,stamp)}
+function setStatus(s){$('status').textContent=settings.request_status?s:''}
+let voiceMode=false,voiceSpeaking=false;
+function textLanguage(text){return /[\\u0600-\\u06FF]/.test(String(text))?'fa-IR':'en-US'}
+function speakAnswer(text){
+ if(!voiceMode||!('speechSynthesis' in window))return;
+ const clean=String(text||'').trim();if(!clean)return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(clean);
+ const lang=textLanguage(clean);utterance.lang=lang;
+ const voices=window.speechSynthesis.getVoices();
+ const voice=voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));
+ if(voice)utterance.voice=voice;
+ utterance.rate=1;utterance.pitch=1;
+ utterance.onstart=()=>{voiceSpeaking=true;$('voiceOrb').classList.add('speaking');$('voiceOrb').classList.remove('listening');$('voiceWave').classList.add('active');$('voiceCaption').textContent='SINA AI is speaking...'};
+ utterance.onend=()=>{voiceSpeaking=false;$('voiceOrb').classList.remove('speaking');$('voiceWave').classList.remove('active');if(voiceMode){$('voiceCaption').textContent='Listening for your next message';startVoiceRecognition()}};
+ utterance.onerror=()=>{voiceSpeaking=false;$('voiceOrb').classList.remove('speaking');$('voiceWave').classList.remove('active')};
+ window.speechSynthesis.speak(utterance);
+}
+function openVoicePanel(){voiceMode=true;$('voicePanel').classList.add('visible');$('voiceModeBtn').classList.add('active');$('voiceCaption').textContent='Tap Start Listening and speak';}
+function closeVoicePanel(){voiceMode=false;if(recognition&&listening)recognition.stop();if('speechSynthesis'in window)window.speechSynthesis.cancel();$('voicePanel').classList.remove('visible');$('voiceModeBtn').classList.remove('active');$('voiceOrb').classList.remove('listening','speaking');$('voiceWave').classList.remove('active');$('voiceCaption').textContent='Voice conversation ended';}
+
+async function readPdfText(file){
+ if(!window.pdfjsLib){await new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=resolve;sc.onerror=()=>reject(Error('PDF reader could not load. Internet is required the first time.'));document.head.append(sc)});window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ let pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[];
+ for(let n=1;n<=Math.min(pdf.numPages,30);n++){let page=await pdf.getPage(n),content=await page.getTextContent();parts.push(content.items.map(x=>x.str).join(' '))}
+ return parts.join('\n').slice(0,24000);
+}
+function fileAsDataURL(file){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)})}
+async function send(){let text=$('messageInput').value.trim();if((!text&&!pendingFiles.length)||busy)return;
+ let files=pendingFiles.slice();pendingFiles=[];renderAttachmentTray();$('messageInput').value='';let imageParts=[];
+ if(files.length){let details=[];
+  for(const file of files){const type=(file.type||'').toLowerCase();
+   if(type.startsWith('image/')){try{imageParts.push({name:file.name,data:await fileAsDataURL(file)});details.push('[Image attached: '+file.name+']')}catch(e){details.push('[Image could not be loaded: '+file.name+']')}}
+   else if(type==='application/pdf'||/\.pdf$/i.test(file.name)){try{details.push('\n\n[PDF: '+file.name+']\n'+await readPdfText(file))}catch(e){details.push('\n[PDF '+file.name+' could not be read: '+e.message+']')}}
+   else if(type.startsWith('text/')||/\.(txt|md|csv|json|xml|log)$/i.test(file.name)){try{details.push('\n\n[Attached file: '+file.name+']\n'+(await file.text()).slice(0,12000))}catch(e){details.push('\n[Attached file: '+file.name+' — could not read]')}}
+   else details.push('\n[Attached file: '+file.name+']');
+  }
+  text=(text||'Please review the attached file(s).')+details.join('');
+ }
+ addMessage('user',text);busy=true;$('messageInput').disabled=true;$('sendBtn').disabled=true;if(listening&&recognition)recognition.stop();let rid=++requestId;setStatus('Thinking...');let snapshot=(chats[current]||[]).slice(-Math.max(1,Number(settings.max_history)||20));requestAI(text,current,snapshot,rid,imageParts)
+}
+async function requestAI(text,chatName,snapshot,rid,imageParts=[]){let answer='';if(!String(settings.api_key||'').trim()){await new Promise(r=>setTimeout(r,350));let low=text.toLowerCase().trim();if(['hi','hello','hey'].includes(low))answer='Hello. I am SINA AI. How can I help you?';else if(low.includes('who are you')||low.includes('your name'))answer='I am SINA AI, your assistant.';else if(low.includes('help'))answer='Sure. Tell me what you need help with.';else if(['what time','current time','time is it','time now','clock'].some(x=>low.includes(x)))answer='The current time is '+new Date().toLocaleTimeString()+'.';else if(['what date',"today's date",'todays date','current date','date today','today date'].some(x=>low.includes(x)))answer='Today is '+new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'2-digit',year:'numeric'})+'.';else if(low.includes('calendar'))answer='Today is '+new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'2-digit',year:'numeric'})+'. The current month is '+new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'})+'.';else if(['what can you do','your capabilities','capabilities','features','what features'].some(x=>low.includes(x)))answer=capabilitiesText();else if(imageParts.length)answer='Image analysis needs an online API key and a vision-capable model. Connect an API in Tools → Connect SINA AI.';else if(low.endsWith('?'))answer='I am currently in no-key offline mode, so I cannot access an online AI model. You can still use the chat, history, settings, tools, and other app features.';else answer='I received your message. SINA AI is currently running in no-key offline mode. Add an API connection later if you want online AI answers.';finish(answer,chatName,rid,true);return}
+ try{let sys=String(settings.system_prompt||'You are SINA AI, a helpful assistant.');if(memoryText.trim())sys+='\n\nPersistent user memory and preferences (use only when relevant):\n'+memoryText.slice(0,10000);
+ let history=snapshot.slice();if(history.length&&history[history.length-1].role==='user'&&String(history[history.length-1].content||'')===String(text||''))history.pop();let messages=[{role:'system',content:sys},...history.map(m=>({role:m.role||'user',content:String(m.content||'')}))];
+ let userContent=[{type:'text',text:String(text||'Please analyze the attached image(s).')}];for(const im of imageParts)userContent.push({type:'image_url',image_url:{url:im.data,detail:'auto'}});
+ messages.push({role:'user',content:imageParts.length?userContent:String(text)});
+ let body={model:String(settings.model||'gpt-4o-mini'),messages,temperature:Number(settings.temperature??.7),max_tokens:Number(settings.max_tokens)||800};let last='';for(let i=0;i<Math.max(1,(Number(settings.retry)||0)+1);i++){try{let response=await fetch(String(settings.api_url||'https://api.openai.com/v1/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','Authorization':'Bearer '+String(settings.api_key).trim()},body:JSON.stringify(body),signal:AbortSignal.timeout(Math.max(5,Number(settings.timeout)||30)*1000)});let data=await response.json();if(!response.ok)throw Error('HTTP '+response.status+': '+JSON.stringify(data).slice(0,300));let choices=data.choices||[];if(!choices.length)throw Error('API returned no choices');answer=choices[0].message?.content||choices[0].text||'';if(Array.isArray(answer))answer=answer.map(x=>typeof x==='object'?x.text||'':String(x)).join('');if(!answer)throw Error('API returned an empty answer');break}catch(e){last=e.message;if(i+1>=Math.max(1,(Number(settings.retry)||0)+1))throw e}}}catch(e){answer=settings.error_details?('API error: '+e.message):'Unable to get a response.'}finish(answer,chatName,rid,false)}
+function finish(answer,chatName,rid,offline){if(rid!==requestId)return;busy=false;$('messageInput').disabled=false;$('sendBtn').disabled=false;setStatus(offline?'Offline mode':'Ready');if(current===chatName)addMessage('assistant',String(answer));if(voiceMode)speakAnswer(String(answer))}
+function newChat(){let name='Chat '+(Object.keys(chats).length+1);chats[name]=[];current=name;saveChats();render()}
+function openModal(title,body,opts={}){$('modalTitle').textContent=title;$('modalBody').innerHTML='';$('modalBody').append(body);$('modalFooter').innerHTML='';(opts.buttons||[{text:'CLOSE',fn:closeModal}]).forEach(b=>{let x=document.createElement('button');x.textContent=b.text;x.onclick=b.fn;$('modalFooter').append(x)});$('modal').className='modal'+(opts.small?' small':'');$('overlay').style.display='flex'}
+function closeModal(){$('overlay').style.display='none'}
+function el(tag,cls,text){let x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x}
+function settingsModal(){let body=el('div');function section(title,subtitle,items){let c=el('div','section'),h=el('div','sectionHead');h.append(document.createTextNode(title));h.append(el('small','',subtitle));c.append(h);items.forEach(([label,key,kind])=>{let row=el('div','settingRow');row.append(el('label','',label));if(kind==='toggle'){let b=el('button','',settings[key]?'ON':'OFF');b.onclick=()=>{settings[key]=!settings[key];b.textContent=settings[key]?'ON':'OFF';saveSettings();applyTheme()};row.append(b)}else if(kind==='theme'){let b=el('button','themeButton',settings.theme);b.onclick=themePicker;row.append(b)}else{let x=el('input');x.value=settings[key]??'';x.type='text';x.onchange=()=>{let v=x.value;if(kind==='int')v=Math.max(1,parseInt(v)||1);if(kind==='float')v=parseFloat(v)||0;settings[key]=v;saveSettings();applyTheme()};row.append(x)}c.append(row)});body.append(c)}
+section('AI BEHAVIOR','Control how SINA AI responds',[['Temperature','temperature','float'],['Max Tokens','max_tokens','int'],['Timeout','timeout','int'],['Retry Count','retry','int'],['History Messages','max_history','int'],['System Prompt','system_prompt','text']]);
+section('APPEARANCE','Make the interface fit your style',[['Theme','theme','theme'],['Font Size','font_size','int'],['Bubble Radius','bubble_radius','int'],['Message Padding','message_padding','int'],['Input Height','input_height','int'],['Button Font Size','button_size','int']]);
+section('CHAT','Message and chat behavior',[['Show Times','show_times','toggle'],['Compact Mode','compact','toggle'],['Auto Scroll','auto_scroll','toggle'],['Animations','animations','toggle'],['Save Drafts','save_drafts','toggle'],['Enter To Send','enter_to_send','toggle'],['Confirm Before Clear','confirm_clear','toggle'],['Show Chat Name','show_chat_name','toggle']]);
+section('SYSTEM','App behavior and privacy',[['Startup Message','startup','toggle'],['Request Status','request_status','toggle'],['Error Details','error_details','toggle'],['Keep Screen On','keep_screen_on','toggle'],['Privacy Mode','privacy_mode','toggle']]);
+let reset=el('button','','RESET ALL SETTINGS');reset.style.width='100%';reset.style.height='46px';reset.onclick=()=>{settings={...DEFAULTS};saveSettings();closeModal();render()};body.append(reset);openModal('SETTINGS',body)}
+function themePicker(){let body=el('div','themeGrid');Object.entries(THEMES).forEach(([name,c])=>{let b=el('button','',name+(name===settings.theme?'   [SELECTED]':''));b.style.background=c.accent;b.style.color=c.accent_text;b.onclick=()=>{settings.theme=name;saveSettings();closeModal();render()};body.append(b)});openModal('CHOOSE THEME',body,{small:true})}
+function capabilitiesText(){return 'SINA AI capabilities\\n\\nAI chat and conversation history\\nPersistent memory and settings\\nTheme picker with multiple themes\\nTools: statistics, export, backup, clock, date and calendar\\nChat management and message actions\\nDecorative ATTACH and MIC buttons\\nOffline mode without an API key\\nOptional online API connection'}
+function webSearch(){let body=el('div');body.append(el('div','muted','This opens a search engine in your browser. Search results are not automatically imported into the chat.'));let q=el('input','field');q.placeholder='Search the web...';let engine=el('select','field');[['Google','https://www.google.com/search?q='],['Bing','https://www.bing.com/search?q='],['DuckDuckGo','https://duckduckgo.com/?q=']].forEach(([n,u])=>{let o=el('option','',n);o.value=u;engine.append(o)});body.append(q,engine);openModal('WEB SEARCH',body,{small:true,buttons:[{text:'SEARCH',fn:()=>{if(q.value.trim())openExternal(engine.value+encodeURIComponent(q.value.trim()),'_blank');closeModal()}},{text:'CLOSE',fn:closeModal}]});setTimeout(()=>q.focus(),100)}
+function toolsModal(){let body=el('div','toolGrid');let actions=[['STATISTICS','View chat statistics',stats],['EXPORT CHAT','Save current chat as TXT',exportChat],['CLEAR CHAT','Clear the current conversation',clearChat],['BACKUP','Create a chat backup',backup],['MEMORY','Edit SINA AI memory',memory],['CLOCK','Show current time',showClock],['DATE',"Show today's date",showDate],['CALENDAR','Open monthly calendar',showCalendar],['CAPABILITIES','Show SINA AI capabilities',showCapabilities],['CONNECT SINA AI','Enter API key and connect online AI',apiSetup],['WEB SEARCH','Search the web in your browser',webSearch],['GOOGLE','Open Google',()=>openExternal('https://www.google.com','_blank')],['YOUTUBE','Open YouTube',()=>openExternal('https://www.youtube.com','_blank')],['CHATGPT','Open ChatGPT',()=>openExternal('https://chatgpt.com','_blank')],['ABOUT','About SINA AI',about]];actions.forEach(([name,desc,fn])=>{let c=el('div','toolCard'),b=el('button','',name),d=el('span','',desc);b.onclick=fn;c.append(b,d);body.append(c)});openModal('TOOLS',body)}
+function stats(){let all=Object.values(chats).flat(),users=all.filter(m=>m.role==='user').length;let b=el('div','',`Chats: ${Object.keys(chats).length}\\nMessages: ${all.length}\\nUser messages: ${users}`);b.style.whiteSpace='pre-line';openModal('Statistics',b,{small:true})}
+function exportChat(){let content=(chats[current]||[]).map(m=>(m.role||'').toUpperCase()+': '+m.content).join('\\n\\n');let blob=new Blob([content],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=current.replaceAll('/','_')+'.txt';a.click();URL.revokeObjectURL(a.href);closeModal()}
+function backup(){let blob=new Blob([JSON.stringify(chats,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup.json';a.click();URL.revokeObjectURL(a.href);closeModal()}
+function clearChat(){if(settings.confirm_clear&&!confirm('Clear the current conversation?'))return;chats[current]=[];saveChats();closeModal();render()}
+function memory(){let body=el('div');let x=el('textarea','field');x.value=memoryText||'SINA AI memory\\n\\nImportant behavior:\\n- Always use the device current time when answering time questions.\\n- Always use the device current date when answering date questions.\\n- Calendar information should use the device current month/year.\\n- Keep ATTACH and MIC decorative only.\\n- English UI only.\\n- No emojis.\\n';body.append(x);openModal('MEMORY',body,{buttons:[{text:'SAVE',fn:()=>{memoryText=x.value;localStorage.setItem('sina_memory',memoryText);closeModal()}},{text:'CLOSE',fn:closeModal}]})}
+function apiSetup(){let body=el('div');body.append(el('div','muted','Enter your own API key below. It is saved only in SINA AI settings on this device.'));let key=el('input','field');key.type='password';key.placeholder='API key';key.value=settings.api_key||'';let url=el('input','field');url.placeholder='API URL';url.value=settings.api_url||'https://api.openai.com/v1/chat/completions';let model=el('input','field');model.placeholder='Model';model.value=settings.model||'gpt-4o-mini';let status=el('div','muted',settings.api_key?'API key is saved':'No API key saved');body.append(key,url,model,status);openModal('API Setup',body,{small:true,buttons:[{text:'PASTE',fn:async()=>{try{key.value=await navigator.clipboard.readText()}catch(e){}}},{text:'SAVE',fn:()=>{settings.api_key=key.value.trim();settings.api_url=url.value.trim()||'https://api.openai.com/v1/chat/completions';settings.model=model.value.trim()||'gpt-4o-mini';saveSettings();closeModal();setStatus(settings.api_key?'API configured':'API key missing')}},{text:'CLOSE',fn:closeModal}]})}
+function showClock(){let body=el('div');let clock=el('div','clock'),date=el('div','muted center');body.append(clock,date);let update=()=>{let d=new Date();clock.textContent=d.toLocaleTimeString();date.textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'2-digit',year:'numeric'})};update();let timer=setInterval(update,1000);openModal('CLOCK',body,{small:true});let old=closeModal;/* timer cleared by overlay close handler */$('overlay').dataset.timer=timer}
+function showDate(){let d=new Date(),body=el('div','center');body.style.whiteSpace='pre-line';body.style.fontSize='21px';body.style.fontWeight='bold';body.textContent=d.toLocaleDateString('en-US',{weekday:'long'})+'\\n'+d.toLocaleDateString('en-US',{month:'long',day:'2-digit',year:'numeric'})+'\\n\\nDay '+Math.ceil((d-new Date(d.getFullYear(),0,1))/86400000)+' of '+d.getFullYear();openModal('DATE',body,{small:true})}
+function showCalendar(){let d=new Date(),state={year:d.getFullYear(),month:d.getMonth()+1},body=el('div'),title=el('div','center'),cal=el('div','calendar'),nav=el('div','modalFooter'),prev=el('button','','PREVIOUS'),today=el('button','','TODAY'),next=el('button','','NEXT');function draw(){title.textContent=new Date(state.year,state.month-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});let first=new Date(state.year,state.month-1,1).getDay(),days=new Date(state.year,state.month,0).getDate(),out='Su Mo Tu We Th Fr Sa\\n';out+='   '.repeat(first);for(let n=1;n<=days;n++){out+=String(n).padStart(2,' ')+' ';if((first+n)%7===0)out+='\\n'}cal.textContent=out}prev.onclick=()=>{state.month--;if(state.month<1){state.month=12;state.year--}draw()};next.onclick=()=>{state.month++;if(state.month>12){state.month=1;state.year++}draw()};today.onclick=()=>{let n=new Date();state.year=n.getFullYear();state.month=n.getMonth()+1;draw()};nav.append(prev,today,next);body.append(title,cal,nav);draw();openModal('CALENDAR',body,{small:true})}
+function showCapabilities(){let b=el('div','',capabilitiesText());b.style.whiteSpace='pre-line';openModal('CAPABILITIES',b,{small:true})}
+function about(){let b=el('div','center','SINA AI 5.0\\nLightweight Kivy assistant\\nEnglish UI\\nDecorative MIC button only');b.style.whiteSpace='pre-line';openModal('About SINA AI',b,{small:true})}
+$('newChat').onclick=()=>{newChat();closeSidebar()};$('menuToggle').onclick=()=>{$('sidebar').classList.toggle('open');$('sidebarShade').classList.toggle('visible')};$('sidebarShade').onclick=closeSidebar;$('toolsBtn').onclick=toolsModal;$('settingsBtn').onclick=settingsModal;$('sendBtn').addEventListener('click',function(event){event.preventDefault();if(busy)return;send().catch(function(error){busy=false;$('messageInput').disabled=false;$('sendBtn').disabled=false;setStatus('Send error');console.error('SINA AI send error:',error);});});
+let pendingFiles=[];
+const filePicker=$('filePicker'),attachmentTray=$('attachmentTray');
+function renderAttachmentTray(){
+ attachmentTray.innerHTML='';
+ pendingFiles.forEach((file,index)=>{
+  let chip=document.createElement('div');chip.className='attachment-chip';
+  let label=document.createElement('span');label.textContent=file.name;label.title=file.name;
+  let remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove '+file.name);
+  remove.onclick=()=>{pendingFiles.splice(index,1);renderAttachmentTray()};
+  chip.append(label,remove);attachmentTray.append(chip);
+ });
+ attachmentTray.classList.toggle('visible',pendingFiles.length>0);
+}
+$('attachBtn').onclick=()=>{filePicker.click()};
+filePicker.onchange=()=>{pendingFiles.push(...Array.from(filePicker.files||[]));renderAttachmentTray();filePicker.value='';};
+let recognition=null,listening=false;
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ recognition=new SpeechRecognition();recognition.lang=(navigator.language&&navigator.language.toLowerCase().startsWith('fa'))?'fa-IR':'en-US';recognition.continuous=false;recognition.interimResults=false;
+ recognition.onresult=e=>{let finalText='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript+' ';}if(finalText){let input=$('messageInput');input.value+=(input.value?' ':'')+finalText.trim();input.dispatchEvent(new Event('input'));if(voiceMode){$('voiceCaption').textContent='You: '+finalText.trim().slice(0,90);setTimeout(()=>{if(voiceMode){closeVoicePanel();send();voiceMode=true;$('voicePanel').classList.add('visible');$('voiceModeBtn').classList.add('active')}},250)}}};
+ recognition.onerror=e=>{setStatus('Mic: '+(e.error||'error'));if(voiceMode)$('voiceCaption').textContent='Microphone issue: '+(e.error||'try again');};
+ recognition.onend=()=>{listening=false;$('micBtn').classList.remove('listening');$('micBtn').classList.remove('pressed');if(settings.request_status)setStatus('Ready');if(voiceMode&&!voiceSpeaking)$('voiceOrb').classList.remove('listening');};
+}
+function startVoiceRecognition(){
+ if(!recognition){$('voiceCaption').textContent='Speech recognition is not supported here. Try Chrome on Android.';return;}
+ if(listening||voiceSpeaking)return;
+ try{recognition.start();listening=true;$('voiceOrb').classList.add('listening');$('voiceCaption').textContent='Listening... Speak in Persian or English';}
+ catch(e){$('voiceCaption').textContent='Microphone is busy. Tap Start Listening again.';}
+}
+$('voiceModeBtn').onclick=()=>{if(voiceMode)closeVoicePanel();else openVoicePanel()};
+$('voiceStartBtn').onclick=startVoiceRecognition;
+$('voiceEndBtn').onclick=closeVoicePanel;
+$('voicePanel').addEventListener('click',e=>{if(e.target===$('voicePanel'))closeVoicePanel()});
+$('micBtn').onclick=()=>{
+ if(!recognition){alert('Voice input is not supported by this browser. Try opening SINA AI in Chrome on Android and allow microphone access.');return;}
+ if(listening){recognition.stop();return;}
+ try{recognition.lang=(navigator.language&&navigator.language.toLowerCase().startsWith('fa'))?'fa-IR':'en-US';recognition.start();listening=true;$('micBtn').classList.add('listening');setStatus('Listening...');}
+ catch(e){setStatus('Microphone unavailable');}
+};
+$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&(settings.enter_to_send||settings.send_enter)){e.preventDefault();if(!busy)send().catch(function(error){busy=false;$('messageInput').disabled=false;$('sendBtn').disabled=false;setStatus('Send error');console.error('SINA AI send error:',error);});}});
+$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});let originalClose=closeModal;closeModal=function(){let timer=Number($('overlay').dataset.timer);if(timer)clearInterval(timer);$('overlay').dataset.timer='';originalClose()};
+// Show the startup animation unless Startup Message is disabled in Settings.
+(function startSinaSplash(){
+ const splash=document.getElementById('sinaSplash');
+ if(!splash)return;
+ if(typeof settings!=='undefined' && settings.startup===false){splash.remove();return;}
+ window.setTimeout(()=>{splash.classList.add('hide');window.setTimeout(()=>splash.remove(),600);},2100);
+})();
+render();
+
+/* SINA AI V12 feature pack */
+(function(){
+ const extraStyle=document.createElement('style');extraStyle.textContent=`.v12-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v12-card{background:var(--panel);border-radius:13px;padding:8px;display:flex;flex-direction:column;gap:5px}.v12-card button{min-height:44px}.v12-card small{color:var(--muted);font-size:10px;text-align:center}.v12-result{padding:9px;margin:6px 0;background:var(--panel);border-radius:9px;cursor:pointer;overflow-wrap:anywhere}.v12-result:active{transform:scale(.99)}.v12-label{font-size:12px;color:var(--muted);margin:7px 0 3px}.v12-wide{width:100%;margin-top:7px;height:42px}.v12-note{min-height:180px!important}`;document.head.append(extraStyle);
+ const readStore=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}};
+ function downloadFile(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+ function searchChats(){let body=el('div'),q=el('input','field');q.placeholder='Search in all chats and messages...';let results=el('div');function run(){results.innerHTML='';let term=q.value.trim().toLowerCase();if(!term)return;let count=0;Object.entries(chats).forEach(([name,arr])=>(arr||[]).forEach((m,i)=>{if(String(m.content||'').toLowerCase().includes(term)||name.toLowerCase().includes(term)){let r=el('div','v12-result');r.textContent=name+' · '+(m.role||'message')+'\n'+String(m.content||'').slice(0,180);r.onclick=()=>{current=name;render();closeModal();setTimeout(()=>{let rows=[...$('messages').children];let found=rows[i];if(found)found.scrollIntoView({behavior:'smooth',block:'center'})},80)};results.append(r);count++}}));if(!count)results.append(el('div','muted','No matches found.'))}q.oninput=run;body.append(q,results);openModal('SEARCH ALL CHATS',body,{small:false});setTimeout(()=>q.focus(),80)}
+ function renameChat(){let body=el('div'),x=el('input','field');x.value=current;x.maxLength=50;body.append(el('div','v12-label','New chat name'),x);openModal('RENAME CHAT',body,{small:true,buttons:[{text:'SAVE',fn:()=>{let n=x.value.trim();if(!n)return;if(n!==current&&chats[n]){alert('A chat with this name already exists.');return}let data=chats[current];delete chats[current];chats[n]=data;current=n;saveChats();render();closeModal()}},{text:'CANCEL',fn:closeModal}]})}
+ function notesTool(){let notes=readStore('sina_notes',[]),body=el('div'),list=el('div'),title=el('input','field'),content=el('textarea','field');title.placeholder='Note title';content.placeholder='Write your note here...';content.classList.add('v12-note');function draw(){list.innerHTML='';notes.forEach((n,i)=>{let b=el('div','v12-result',n.title+'\n'+String(n.content).slice(0,100));b.onclick=()=>{title.value=n.title;content.value=n.content;saveBtn.textContent='UPDATE NOTE';saveBtn.onclick=()=>{n.title=title.value.trim()||'Untitled';n.content=content.value;localStorage.setItem('sina_notes',JSON.stringify(notes));draw();title.value='';content.value='';saveBtn.textContent='SAVE NOTE';saveBtn.onclick=save}};list.append(b)})}let saveBtn=el('button','v12-wide','SAVE NOTE');let save=()=>{if(!content.value.trim())return;notes.unshift({title:title.value.trim()||'Untitled',content:content.value,updated:new Date().toISOString()});localStorage.setItem('sina_notes',JSON.stringify(notes));title.value='';content.value='';draw()};saveBtn.onclick=save;let del=el('button','v12-wide','DELETE ALL NOTES');del.onclick=()=>{if(confirm('Delete all saved notes?')){notes=[];localStorage.setItem('sina_notes','[]');title.value='';content.value='';draw()}};body.append(list,title,content,saveBtn,del);draw();openModal('NOTES',body)}
+ function calculator(){let body=el('div'),input=el('input','field'),out=el('div','v12-result','Result will appear here.');input.placeholder='Example: (25 + 15) * 2 / 4';let calc=el('button','v12-wide','CALCULATE');calc.onclick=()=>{let s=input.value.trim().replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**');if(!s||!/^[0-9+\-*/().%\s*]+$/.test(s)||s.includes('** **')){out.textContent='Please enter a valid arithmetic expression.';return}try{let v=Function('"use strict";return ('+s+')')();out.textContent=Number.isFinite(v)?'Result: '+v:'Invalid calculation'}catch(e){out.textContent='Invalid calculation'}};body.append(input,calc,out);openModal('SMART CALCULATOR',body,{small:true})}
+ function importBackup(){let body=el('div'),file=el('input','field');file.type='file';file.accept='.json,application/json';body.append(el('div','muted','Import a SINA AI backup JSON file. Existing chats with the same names will be replaced.'),file);openModal('IMPORT BACKUP',body,{small:true,buttons:[{text:'IMPORT',fn:async()=>{if(!file.files[0])return;try{let data=JSON.parse(await file.files[0].text());if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid backup format');let imported=data.chats&&typeof data.chats==='object'?data.chats:data;if(!Object.values(imported).every(v=>Array.isArray(v)))throw Error('Backup must contain chat arrays');chats={...chats,...imported};current=Object.keys(imported)[0]||current;saveChats();render();closeModal();alert('Backup imported successfully.')}catch(e){alert('Import failed: '+e.message)}}},{text:'CLOSE',fn:closeModal}]})}
+ function exportAll(){downloadFile('SINA_AI_All_Chats.json',JSON.stringify({app:'SINA AI',version:'12',exported:new Date().toISOString(),chats},null,2),'application/json')}
+ function promptLibrary(){let prompts=[['Explain simply','Explain this topic in simple language with a clear example: '],['Study helper','Help me understand this subject step by step. Ask short questions to check my understanding: '],['Summarize','Summarize the following text into key points without losing important details: '],['Improve writing','Improve the clarity and grammar of this text while preserving its meaning: '],['Code review','Review this code, identify bugs, and suggest improvements with explanations: '],['Brainstorm','Give me several creative but practical ideas for: ']];let body=el('div');prompts.forEach(([name,p])=>{let b=el('button','v12-wide',name);b.onclick=()=>{$('messageInput').value=p;$('messageInput').focus();closeModal()};body.append(b)});openModal('PROMPT LIBRARY',body,{small:true})}
+ function wordCounter(){let body=el('div'),area=el('textarea','field');area.placeholder='Paste or type text here...';let stats=el('div','v12-result','Words: 0 · Characters: 0 · Lines: 0');area.oninput=()=>{let t=area.value;stats.textContent='Words: '+(t.trim()?t.trim().split(/\s+/).length:0)+' · Characters: '+t.length+' · Lines: '+(t? t.split(/\r\n|\r|\n/).length:0)};body.append(area,stats);openModal('TEXT ANALYZER',body)}
+ window.toolsModal=function(){let body=el('div','v12-grid');let actions=[['SEARCH CHATS','Find messages in all conversations',searchChats],['RENAME CHAT','Give this conversation a name',renameChat],['NOTES','Save private notes on this device',notesTool],['CALCULATOR','Calculate arithmetic expressions',calculator],['IMPORT BACKUP','Restore chats from JSON',importBackup],['EXPORT ALL','Download all conversations',exportAll],['PROMPT LIBRARY','Use ready-made prompt starters',promptLibrary],['TEXT ANALYZER','Count words, characters and lines',wordCounter],['STATISTICS','View chat statistics',stats],['MEMORY','Edit assistant memory',memory],['WEB SEARCH','Open a search engine',webSearch],['CONNECT AI','Configure online AI API',apiSetup],['CLOCK','Show current time',showClock],['CALENDAR','Open monthly calendar',showCalendar],['CAPABILITIES','See all app features',showCapabilities],['ABOUT','About this app',about]];actions.forEach(([name,desc,fn])=>{let c=el('div','v12-card'),b=el('button','',name),d=el('small','',desc);b.onclick=fn;c.append(b,d);body.append(c)});openModal('SINA AI V12 · TOOLS',body)};
+ window.capabilitiesText=function(){return 'SINA AI V12 FEATURES\n\nAI chat with optional API connection\nChat history and persistent local storage\nImage attachment and vision API support\nPDF text extraction (up to 30 pages)\nVoice conversation and speech output (browser support required)\nPersistent assistant memory\nTheme customization and appearance settings\nSearch across all chats\nRename conversations\nPrivate local notes\nSmart calculator\nImport and export chat backups\nPrompt library\nText analyzer\nClock, date and calendar\nWeb search shortcuts\nOffline tools and offline chat fallback\nDesigned by Sina Nazeri'};
+ // Improve the memory editor to describe the actual current feature set.
+ const oldMemory=memory;window.memory=function(){let body=el('div'),x=el('textarea','field');x.value=memoryText||'SINA AI memory\n\nRemember useful preferences and context. Do not store passwords or sensitive information.';body.append(el('div','muted','This memory is stored locally in this browser on this device.'),x);openModal('MEMORY 2.0',body,{buttons:[{text:'SAVE',fn:()=>{memoryText=x.value;localStorage.setItem('sina_memory',memoryText);closeModal()}},{text:'CLEAR',fn:()=>{if(confirm('Clear SINA AI memory?')){memoryText='';localStorage.removeItem('sina_memory');closeModal()}}},{text:'CLOSE',fn:closeModal}]})};
+})();
+
+
+/* SINA AI V13-style sidebar sections: Images, Library, Projects, Plugins */
+(function workspaceSidebar(){
+ const read=(key, fallback=[])=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}};
+ const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+ const safeText=(v)=>String(v||'');
+ const fileToData=file=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)});
+ function empty(text){const n=el('div','workspace-empty',text);return n}
+ function sectionModal(title,body,opts={}){openModal(title,body,opts)}
+ function imagesPanel(){
+  const body=el('div'),intro=el('div','muted','Your saved images stay on this device. Choose images to add them to your collection.');
+  const picker=el('input','field');picker.type='file';picker.accept='image/*';picker.multiple=true;
+  const grid=el('div','workspace-grid');const draw=()=>{grid.innerHTML='';const items=read('sina_images',[]);if(!items.length){grid.append(empty('No saved images yet.'));return}items.forEach((item,index)=>{const tile=el('div','workspace-tile'),img=document.createElement('img');img.src=item.data;img.alt=item.name;const name=el('strong','',item.name),date=el('small','',new Date(item.date).toLocaleDateString());const actions=el('div','workspace-actions'),view=el('button','','VIEW'),remove=el('button','','DELETE');view.onclick=()=>{const preview=el('div','center'),large=document.createElement('img');large.src=item.data;large.style.cssText='max-width:100%;max-height:65vh;border-radius:12px';preview.append(large);sectionModal(item.name,preview,{small:false})};remove.onclick=()=>{const all=read('sina_images',[]);all.splice(index,1);write('sina_images',all);draw()};actions.append(view,remove);tile.append(img,name,date,actions);grid.append(tile)})};
+  const add=el('button','v12-wide','ADD SELECTED IMAGES');add.onclick=async()=>{if(!picker.files.length)return;const all=read('sina_images',[]);for(const file of [...picker.files]){if(!file.type.startsWith('image/'))continue;if(file.size>1400000){alert(file.name+' is larger than 1.4 MB. Choose a smaller image.');continue}try{all.unshift({name:file.name,data:await fileToData(file),date:new Date().toISOString()})}catch(e){}}try{write('sina_images',all.slice(0,30));picker.value='';draw()}catch(e){alert('Device storage is full. Delete some saved images and try again.')}};
+  body.append(intro,picker,add,grid);draw();sectionModal('IMAGES',body);
+ }
+ function libraryPanel(){
+  const body=el('div'),desc=el('div','muted','A personal shelf for useful text, links and reference files. Items are stored locally.');
+  const title=el('input','field'),content=el('textarea','field');title.placeholder='Item title';content.placeholder='Paste notes, useful text, or a link...';
+  const save=el('button','v12-wide','SAVE TO LIBRARY'),list=el('div');
+  const draw=()=>{list.innerHTML='';const items=read('sina_library',[]);if(!items.length)list.append(empty('Your library is empty.'));items.forEach((it,i)=>{const card=el('div','workspace-item'),h=el('h4','',it.title),p=el('p','',it.content),actions=el('div','workspace-actions'),use=el('button','','USE IN CHAT'),del=el('button','','DELETE');use.onclick=()=>{$('messageInput').value=it.content;$('messageInput').focus();closeModal()};del.onclick=()=>{const a=read('sina_library',[]);a.splice(i,1);write('sina_library',a);draw()};actions.append(use,del);card.append(h,p,actions);list.append(card)})};
+  save.onclick=()=>{if(!content.value.trim())return;const a=read('sina_library',[]);a.unshift({title:title.value.trim()||'Untitled',content:content.value,date:new Date().toISOString()});write('sina_library',a);title.value='';content.value='';draw()};
+  body.append(desc,title,content,save,list);draw();sectionModal('LIBRARY',body);
+ }
+ function projectsPanel(){
+  const body=el('div'),desc=el('div','muted','Organize conversations, notes and ideas into personal projects.'),title=el('input','field'),detail=el('textarea','field');title.placeholder='Project name';detail.placeholder='What is this project about?';const create=el('button','v12-wide','CREATE PROJECT'),list=el('div');
+  const draw=()=>{list.innerHTML='';const items=read('sina_projects',[]);if(!items.length)list.append(empty('No projects yet. Create your first project above.'));items.forEach((it,i)=>{const card=el('div','workspace-item'),h=el('h4','', '▣ '+it.title),p=el('p','',it.detail||'No description');const actions=el('div','workspace-actions'),start=el('button','','NEW CHAT'),del=el('button','','DELETE');start.onclick=()=>{newChat();$('messageInput').value='Let us work on the project: '+it.title+(it.detail?'\n'+it.detail:'');closeModal();closeSidebar();$('messageInput').focus()};del.onclick=()=>{const a=read('sina_projects',[]);a.splice(i,1);write('sina_projects',a);draw()};actions.append(start,del);card.append(h,p,actions);list.append(card)})};
+  create.onclick=()=>{if(!title.value.trim())return;const a=read('sina_projects',[]);a.unshift({title:title.value.trim(),detail:detail.value.trim(),date:new Date().toISOString()});write('sina_projects',a);title.value='';detail.value='';draw()};body.append(desc,title,detail,create,list);draw();sectionModal('PROJECTS',body);
+ }
+ function pluginsPanel(){
+  const body=el('div'),notice=el('div','workspace-empty','Plugin catalog preview. These switches save your preferences only; they do not connect external services or grant API access.');
+  const catalog=[['🌐','Web Search','Search provider shortcut'],['☁️','Cloud Storage','Connect a cloud file provider'],['🗓️','Calendar','Calendar integration'],['🧩','Developer Tools','Coding and development utilities'],['🌍','Translator','Translation provider'],['📚','Knowledge Base','External knowledge sources']];
+  const enabled=read('sina_plugins',{});catalog.forEach(([icon,name,desc])=>{const row=el('div','plugin-row'),sym=el('div','plugin-symbol',icon),info=el('div','plugin-info'),b=el('b','',name),small=el('small','',desc),toggle=el('button','',enabled[name]?'ENABLED':'ENABLE');info.append(b,small);toggle.onclick=()=>{const state=read('sina_plugins',{});state[name]=!state[name];write('sina_plugins',state);toggle.textContent=state[name]?'ENABLED':'ENABLE';toggle.style.opacity=state[name]?'1':'.8'};row.append(sym,info,toggle);body.append(row)});
+  body.prepend(notice);sectionModal('PLUGINS',body);
+ }
+ const panels={images:imagesPanel,library:libraryPanel,projects:projectsPanel,plugins:pluginsPanel};
+ document.querySelectorAll('.sidebar-link[data-panel]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.panel;if(panels[key])panels[key]();closeSidebar()}));
+})();
+
+</script>
+<style>
+/* V14: conversation productivity features */
+.message-tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;padding-top:5px;border-top:1px solid #8892a022}
+.message-tools button{min-height:28px;height:28px;padding:0 8px;border-radius:8px;background:transparent;color:inherit;font-size:10px;font-weight:600;opacity:.78}
+.message-tools button:hover{background:#8892a022;opacity:1}
+.chat-search{width:100%;height:37px;border:1px solid #8892a044;border-radius:9px;background:var(--card);color:var(--text);padding:0 10px;outline:none;font-size:12px}
+.top .share-chat{border-radius:10px;background:var(--card);color:var(--text);border:1px solid #8892a033}
+#quickPrompts{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:12px 8px 18px}
+#quickPrompts button{background:var(--card);color:var(--text);border:1px solid #8892a033;border-radius:12px;min-height:36px;font-size:11px}
+.feedback-note{font-size:11px;color:var(--muted);padding:2px 6px}
+@media(max-width:700px){.message-tools button{min-height:30px}.top .share-chat{font-size:10px}}
+</style>
+<script>
+/* SINA AI V14 — ChatGPT-inspired conversation tools */
+(function v14Features(){
+ const $id=id=>document.getElementById(id);
+ const safeStore=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
+ const readStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}}
+ const copy=async text=>{try{await navigator.clipboard.writeText(String(text));setStatus('Copied')}catch(e){fallbackCopy(String(text));setStatus('Copied')}};
+
+ // Add a quick search field to the history area.
+ const historyLabel=document.querySelector('.history-label');
+ if(historyLabel && !$id('historySearch')){
+   const search=document.createElement('input');search.id='historySearch';search.className='chat-search';search.placeholder='Search conversations...';search.setAttribute('aria-label','Search conversations');
+   historyLabel.insertAdjacentElement('afterend',search);
+   search.addEventListener('input',()=>{const q=search.value.toLowerCase();document.querySelectorAll('#chatHistory button').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?'':'none')});
+   const oldRenderHistory=renderHistory;
+   window.renderHistory=function(){oldRenderHistory();search.dispatchEvent(new Event('input'))};
+ }
+
+ // Add a share button in the top bar.
+ const top=$id('voiceModeBtn')?.parentElement;
+ if(top && !$id('shareChatBtn')){
+   const b=document.createElement('button');b.id='shareChatBtn';b.className='share-chat';b.type='button';b.textContent='↗ SHARE';b.title='Share this conversation';
+   b.addEventListener('click',async()=>{
+     const transcript=(chats[current]||[]).map(m=>(m.role==='user'?'You':'SINA AI')+': '+m.content).join('\n\n');
+     if(!transcript.trim()){setStatus('Nothing to share');return}
+     try{if(navigator.share)await navigator.share({title:'SINA AI — '+current,text:transcript});else await copy(transcript)}catch(e){if(e.name!=='AbortError')await copy(transcript)}
+   });top.append(b);
+ }
+
+ // Replace message renderer with useful per-message actions.
+ window.addBubble=function(role,text,time=''){
+   const row=document.createElement('div');row.className='row '+(role==='user'?'user':'assistant');
+   const card=document.createElement('div');card.className='bubble';
+   const msg=document.createElement('div');msg.className='msg';msg.textContent=String(text);card.append(msg);
+   if(settings.show_times&&time){const stamp=document.createElement('div');stamp.className='stamp';stamp.textContent=time;card.append(stamp)}
+   const tools=document.createElement('div');tools.className='message-tools';
+   const add=(label,fn,title)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title||label;b.addEventListener('click',fn);tools.append(b)};
+   const locate=()=>{const arr=chats[current]||[];return arr.findIndex(m=>m.role===role&&m.content===text&&m.time===time)};
+   add('COPY',()=>copy(text),'Copy message');
+   if(role==='user'){
+     add('EDIT',()=>{const i=locate();if(i<0)return;const value=chats[current][i].content;chats[current].splice(i);saveChats();render();$('messageInput').value=value;$('messageInput').focus()},'Edit and resend this message');
+   }else{
+     add('READ ALOUD',()=>{if(!('speechSynthesis'in window)){setStatus('Read aloud is not supported');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang=textLanguage(text);const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)},'Read this answer aloud');
+     add('GOOD',()=>saveFeedback('positive',text),'Helpful answer');
+     add('BAD',()=>saveFeedback('negative',text),'Unhelpful answer');
+     const arr=chats[current]||[];const i=locate();
+     if(i===arr.length-1)add('RETRY',()=>regenerate(text),'Generate another answer');
+   }
+   card.append(tools);row.append(card);$id('messages').append(row);
+ };
+ function saveFeedback(rating,text){const items=readStore('sina_feedback',[]);items.unshift({rating,text:String(text).slice(0,2000),chat:current,date:new Date().toISOString()});safeStore('sina_feedback',items.slice(0,200));setStatus(rating==='positive'?'Feedback saved: helpful':'Feedback saved: not helpful')}
+ async function regenerate(oldAnswer){
+   if(busy)return;const arr=chats[current]||[];let lastAssistant=arr.length-1;if(lastAssistant<0||arr[lastAssistant].role!=='assistant')return;
+   let userIndex=lastAssistant-1;while(userIndex>=0&&arr[userIndex].role!=='user')userIndex--;
+   if(userIndex<0){setStatus('No user prompt to retry');return}
+   const userText=arr[userIndex].content;const context=arr.slice(0,userIndex);arr.splice(userIndex+1);saveChats();render();
+   busy=true;$id('messageInput').disabled=true;$id('sendBtn').disabled=true;const rid=++requestId;setStatus('Trying another answer...');
+   requestAI(userText,current,[...context,{role:'user',content:userText,time:arr[userIndex]?.time||now()}],rid,[]);
+ }
+
+ // Welcome prompt chips for an empty conversation.
+ function showQuickPrompts(){
+   if((chats[current]||[]).length||$id('quickPrompts'))return;
+   const wrap=document.createElement('div');wrap.id='quickPrompts';
+   const prompts=['Explain a topic simply','Help me write something','Plan a project','Debug my code'];
+   prompts.forEach(p=>{const b=document.createElement('button');b.textContent=p;b.onclick=()=>{$id('messageInput').value=p+': ';$id('messageInput').focus()};wrap.append(b)});
+   $id('messages').append(wrap);
+ }
+ const originalRender=render;
+ window.render=function(){originalRender();showQuickPrompts()};
+
+ // Extend the feature list without implying unavailable integrations.
+ window.capabilitiesText=function(){return 'SINA AI V14 FEATURES\n\nAI chat with optional API connection\nConversation history and local search\nEdit user messages and retry the latest answer\nCopy messages and read answers aloud\nHelpful / unhelpful feedback saved locally\nShare conversation using device share menu\nImages, Library, Projects and Plugins workspace\nImage attachment and vision API support\nPDF text extraction (up to 30 pages)\nVoice conversation and speech output (browser support required)\nPersistent local memory\nTheme customization and appearance settings\nPrivate notes, calculator and text analyzer\nImport / export chat backups\nPrompt library, clock, date and calendar\nWeb search shortcuts\nOffline tools and offline chat fallback\nDesigned by Sina Nazeri'};
+})();
+</script>
+
+
+<script>
+// Cordova lifecycle: handle Android back button and native WebView readiness.
+document.addEventListener('deviceready', function () {
+  document.body.classList.add('cordova-ready');
+  if (window.StatusBar && StatusBar.backgroundColorByHexString) {
+    try { StatusBar.backgroundColorByHexString('#F5F8FF'); } catch (e) {}
+  }
+  document.addEventListener('backbutton', function () {
+    const overlay = document.getElementById('overlay');
+    const voice = document.getElementById('voicePanel');
+    const sidebar = document.getElementById('sidebar');
+    if (overlay && overlay.style.display === 'flex') { closeModal(); return; }
+    if (voice && voice.classList.contains('visible')) { closeVoicePanel(); return; }
+    if (sidebar && sidebar.classList.contains('open')) { closeSidebar(); return; }
+    // At the home screen Android handles Back normally.
+  }, false);
+}, false);
+</script>
+</body></html>
