@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -29,7 +31,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools platforms;android-36 build-tools;36.0.0
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
       - name: Install Cordova
         run: npm install -g cordova@13.0.0
@@ -37,12 +39,26 @@ jobs:
       - name: Create Application
         run: cordova create app com.sinanazeri.sinaai "SINA AI"
 
-      - name: Copy SINA AI Files
+      - name: Verify Source Files
         run: |
           test -f index.html
           test -f config.xml
+          test -f res/icon.png
+
+          test -f res/android/ldpi.png
+          test -f res/android/mdpi.png
+          test -f res/android/hdpi.png
+          test -f res/android/xhdpi.png
+          test -f res/android/xxhdpi.png
+          test -f res/android/xxxhdpi.png
+
+      - name: Copy SINA AI Files
+        run: |
           cp index.html app/www/index.html
           cp config.xml app/config.xml
+
+          mkdir -p app/res
+          cp -R res/. app/res/
 
       - name: Install Android Platform
         run: |
